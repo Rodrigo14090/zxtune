@@ -35,6 +35,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 namespace ZXTune
 {
 const std::vector<PlayerPlugin::Ptr>& PlayerPlugins();
+bool InfiniteLoopEnabled();
 }
 //namespace ZXTune
 
@@ -42,7 +43,7 @@ const std::vector<PlayerPlugin::Ptr>& PlayerPlugins();
 // Since foobar2000 v1.0 having at least one of these in your DLL is mandatory to let the troubleshooter tell different versions of your component apart.
 // Note that it is possible to declare multiple components within one DLL, but it's strongly recommended to keep only one declaration per DLL.
 // As for 1.1, the version numbers are used by the component update finder to find updates; for that to work, you must have ONLY ONE declaration per DLL. If there are multiple declarations, the component is assumed to be outdated and a version number of "0" is assumed, to overwrite the component with whatever is currently on the site assuming that it comes with proper version numbers.
-DECLARE_COMPONENT_VERSION("ZXTune Decoders", "0.0.11",
+DECLARE_COMPONENT_VERSION("ZXTune Decoders", "0.0.11.1",
 "ZXTune (C) 2008 - 2026 by Vitamin/CAIG.\n"
 "based on r5112\n"
 "foobar2000 plugin by djdron (C) 2013 - 2026.\n"
@@ -381,7 +382,20 @@ void input_zxtune::decode_initialize(t_uint32 p_subsong, unsigned p_flags, abort
 	if(!input_module)
 		throw exception_io_unsupported_format(); 
 
-	input_player = TranslateErrors([&] { return ZXTune::PlayerWrapper::Create(*input_module); });
+	// Respect foobar2000 decoder flags: export, ReplayGain and tests must terminate.
+	const bool infiniteLoop = (p_flags & input_flag_playback)
+		&& !(p_flags & (input_flag_no_looping | input_flag_testing_integrity | input_flag_canonical_decode))
+		&& ZXTune::InfiniteLoopEnabled();
+	const auto playbackOverrides = Parameters::Container::Create();
+	using namespace Parameters::ZXTune::Sound;
+	playbackOverrides->SetValue(LOOPED, Parameters::IntType(infiniteLoop));
+	playbackOverrides->SetValue(LOOP_LIMIT, Parameters::IntType(0));
+	if (infiniteLoop)
+	{
+		playbackOverrides->SetValue(SILENCE_LIMIT, Parameters::IntType(0));
+		playbackOverrides->SetValue(FADEOUT, Parameters::IntType(0));
+	}
+	input_player = TranslateErrors([&] { return ZXTune::PlayerWrapper::Create(*input_module, playbackOverrides); });
 	input_eof = false;
 	if(!input_player)
 		throw exception_io_unsupported_format();

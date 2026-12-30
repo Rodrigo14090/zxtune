@@ -223,6 +223,7 @@ Adds decoding support for various audio formats.
 # Options:
 
 Preferences / Advanced / Decoding / ZXTune:
+- Play internal loops indefinitely (enabled by default; realtime playback only).
 - Default track duration, stop after silence, fade in/out
 - Sample interpolation for digital music (MOD, S3M, XM, IT etc.)
 - AY/YM: clock rate, chip type, channels layout, interpolation

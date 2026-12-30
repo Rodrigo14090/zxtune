@@ -233,9 +233,15 @@ namespace Module
     return CreatePipelinedRenderer(holder, samplerate, std::move(globalParams));
   }
 
-  Renderer::Ptr CreatePipelinedRenderer(const Holder& holder, uint_t samplerate, Parameters::Accessor::Ptr globalParams)
+  Renderer::Ptr CreatePipelinedRenderer(const Holder& holder, uint_t samplerate, Parameters::Accessor::Ptr globalParams,
+                                        Parameters::Accessor::Ptr playbackOverrides)
   {
     auto props = Parameters::CreateMergedAccessor(holder.GetModuleProperties(), std::move(globalParams));
+    // Explicit playback overrides take priority over embedded track properties.
+    if (playbackOverrides)
+    {
+      props = Parameters::CreateMergedAccessor(std::move(playbackOverrides), std::move(props));
+    }
     return MakePtr<PipelinedRenderer>(holder, samplerate, std::move(props));
   }
 }  // namespace Module

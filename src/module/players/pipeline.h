@@ -29,5 +29,6 @@ namespace Module
   Renderer::Ptr CreatePipelinedRenderer(const Holder& holder, Parameters::Accessor::Ptr globalParams);
 
   Renderer::Ptr CreatePipelinedRenderer(const Holder& holder, uint_t samplerate,
-                                        Parameters::Accessor::Ptr globalParams);
+                                        Parameters::Accessor::Ptr globalParams,
+                                        Parameters::Accessor::Ptr playbackOverrides = {});
 }  // namespace Module

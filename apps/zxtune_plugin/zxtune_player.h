@@ -10,6 +10,8 @@
 #include <module/holder.h>
 #include <module/players/pipeline.h>
 #include <sound/receiver.h>
+#include <sound/render_params.h>
+#include <utility>
 #include <cstring>
 
 #pragma once
@@ -120,14 +122,15 @@ public:
 		return Params;
 	}
 
-	static Ptr Create(const Module::Holder& holder)
+	static Ptr Create(const Module::Holder& holder, Parameters::Accessor::Ptr playbackOverrides = {})
 	{
 		const Parameters::Container::Ptr params = Parameters::Container::Create();
 		GetPlaybackOptions(*params);
 		//copy initial properties, they have priority over options
 		holder.GetModuleProperties()->Process(*params);
 		const BufferRender::Ptr buffer = MakePtr<BufferRender>();
-		const Module::Renderer::Ptr renderer = Module::CreatePipelinedRenderer(holder, params);
+		const Module::Renderer::Ptr renderer = Module::CreatePipelinedRenderer(
+			holder, Sound::GetSoundFrequency(*params), params, std::move(playbackOverrides));
 		return MakePtr<PlayerWrapper>(params, renderer, buffer);
 	}
 private:

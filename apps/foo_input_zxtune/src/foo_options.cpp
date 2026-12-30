@@ -39,6 +39,9 @@ static const t_uint32 restart = preferences_state::needs_restart_playback;
 static const GUID guid_zxtune = { 0xc72d643d, 0xfd51, 0x440b, { 0x89, 0x56, 0x77, 0x21, 0x99, 0x42, 0x13, 0x8e } };
 static advconfig_branch_factory branch_zxtune("ZXTune", guid_zxtune, advconfig_entry::guid_branch_decoding, 0);
 
+static const GUID guid_infinite_loop = { 0x79d29530, 0x2127, 0x4f36, { 0x94, 0xce, 0xa7, 0x33, 0x7a, 0xdf, 0x31, 0x88 } };
+static advconfig_checkbox_factory cfg_infinite_loop("Play internal loops indefinitely", "foo_input_zxtune.infinite_loop", guid_infinite_loop, guid_zxtune, 8, true, restart);
+
 static const GUID guid_duration = { 0x9b8e873b, 0x6d6d, 0x4182, { 0xa6, 0x6a, 0xd8, 0xf2, 0x51, 0xe8, 0xad, 0x37 } };
 static advconfig_integer_factory cfg_duration("Default track duration, if unknown (seconds)", "foo_input_zxtune.default_duration", guid_duration, guid_zxtune, 0, Core::Plugins::DEFAULT_DURATION_DEFAULT, 1, 3600, restart);
 
@@ -268,6 +271,11 @@ namespace ZXTune
 Parameters::Accessor::Ptr CreateOptionsAccessor()
 {
 	return MakePtr<OptionsAccessor>();
+}
+
+bool InfiniteLoopEnabled()
+{
+	return cfg_infinite_loop.get();
 }
 
 void GetPlaybackOptions(Parameters::Visitor& visitor)
