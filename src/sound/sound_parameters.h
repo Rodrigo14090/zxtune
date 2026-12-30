@@ -34,6 +34,9 @@ namespace Parameters::ZXTune::Sound
   //! Parameter name
   const auto LOOPED = PREFIX + "looped"_id;
   const auto LOOP_LIMIT = PREFIX + "looplimit"_id;
+
+  //! Experimental native USF Paper Mario tempo in percent (100 = original).
+  const auto USF_PM64_TEMPO = PREFIX + "usf.pm64.tempo"_id;
   //@}
 
   //@{

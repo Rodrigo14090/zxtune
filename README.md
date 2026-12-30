@@ -224,6 +224,7 @@ Adds decoding support for various audio formats.
 
 Preferences / Advanced / Decoding / ZXTune:
 - Play internal loops indefinitely (enabled by default; realtime playback only).
+- Experimental USF Paper Mario (US) native tempo, 50–200%, default 100%; only recognized Project64 save-state signatures are modified. This adjusts BGM sequencer timing, not the PCM rate, and uses the cached interpreter for matching rips. Fast tempos may saturate the original one-tick-per-frame scheduler. Other games and offline decoding retain original speed. Track metadata duration is unchanged.
 - Default track duration, stop after silence, fade in/out
 - Sample interpolation for digital music (MOD, S3M, XM, IT etc.)
 - AY/YM: clock rate, chip type, channels layout, interpolation

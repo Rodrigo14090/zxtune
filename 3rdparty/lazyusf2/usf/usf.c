@@ -8,6 +8,7 @@
 #include <stdlib.h>
 
 #include "usf_internal.h"
+#include "pm64_tempo.h"
 
 #include "api/callbacks.h"
 #include "main/savestates.h"
@@ -121,6 +122,62 @@ static uint32_t get_le32( const void * _p )
 {
     const uint8_t * p = (const uint8_t *) _p;
     return p[0] + p[1] * 0x100 + p[2] * 0x10000 + p[3] * 0x1000000;
+}
+
+void usf_set_paper_mario_tempo(void * state, unsigned percent)
+{
+    USF_STATE->pm64_tempo_percent = (percent >= 50 && percent <= 200) ? percent : 100;
+}
+
+int usf_get_paper_mario_tempo_active(void * state)
+{
+    return USF_STATE->pm64_tempo_active;
+}
+
+int usf_pm64_detect(usf_state_t * state, uint32_t rdram_size)
+{
+    /* Project64 save format: 8-byte header, 0x754 bytes before RDRAM,
+       then RDRAM and the 0x2000 bytes of RSP memory. */
+    const size_t ram_offset = 0x75Cu;
+    if (state->pm64_tempo_percent < 50 || state->pm64_tempo_percent > 200
+        || state->pm64_tempo_percent == 100 || !state->save_state
+        || (rdram_size != 0x400000u && rdram_size != 0x800000u)
+        || state->save_state_size < ram_offset + (size_t)rdram_size + 0x2000u
+        || memcmp(state->save_state, "\xC8\xA6\xD8\x23", 4) != 0)
+        return 0;
+    return pm64_has_signature(state->save_state + ram_offset, rdram_size);
+}
+
+static int pm64_player_offset(usf_state_t * state, uint32_t global, uint32_t * offset)
+{
+    uint32_t p = state->g_rdram.dram[(global & 0x1FFFFFFFu) / 4u];
+    if ((p & 0xE0000000u) != 0x80000000u && (p & 0xE0000000u) != 0xA0000000u)
+        return 0;
+    p &= 0x1FFFFFFFu;
+    if ((p & 3u) || p < 0x1000u || (size_t)p + 0x14u > state->g_rdram.dram_size)
+        return 0;
+    *offset = p;
+    return 1;
+}
+
+int32_t usf_pm64_scale_load(usf_state_t * state, uint32_t pc, uint32_t addr, int32_t step)
+{
+    uint32_t p, slot;
+    unsigned i;
+    if (pc < PM64_FRAME_START || pc >= PM64_FRAME_END
+        || ((addr & 0xE0000000u) != 0x80000000u && (addr & 0xE0000000u) != 0xA0000000u))
+        return step;
+    addr &= 0x1FFFFFFFu;
+    for (i = 0; i < 2; ++i)
+    {
+        slot = i ? PM64_BGM_B : PM64_BGM_A;
+        if (pm64_player_offset(state, slot, &p) && addr == p + PM64_STEP)
+        {
+            uint32_t interval = state->g_rdram.dram[(p + PM64_INTERVAL) / 4u];
+            return pm64_scale_step(step, interval, state->pm64_tempo_percent);
+        }
+    }
+    return step;
 }
 
 int usf_upload_section(void * state, const uint8_t * data, size_t size)

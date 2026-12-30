@@ -50,6 +50,11 @@ void * usf_get_ram_coverage_barray(void * state);
    of accuracy, and potentially emulation bugs. */
 void usf_set_hle_audio(void * state, int enable);
 
+/* Experimental: native Paper Mario US BGM tempo, 50..200 percent.
+   Set before rendering. 100 disables it. Other USFs are unchanged. */
+void usf_set_paper_mario_tempo(void * state, unsigned percent);
+int usf_get_paper_mario_tempo_active(void * state);
+
 /* This processes and uploads the ROM and/or Project 64 save state data
    present in the reserved section of each USF file. They should be
    uploaded in the order in which psf_load processes them, or in priority

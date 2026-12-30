@@ -500,7 +500,14 @@ struct usf_state
 #ifdef DEBUG_INFO
     FILE * debug_log;
 #endif
+
+    /* Appended to preserve the offsets used by existing recompilers. */
+    unsigned pm64_tempo_percent;
+    int pm64_tempo_active;
 };
+
+int usf_pm64_detect(usf_state_t * state, uint32_t rdram_size);
+int32_t usf_pm64_scale_load(usf_state_t * state, uint32_t pc, uint32_t addr, int32_t step);
 
 void usf_set_audio_format(void *, unsigned int frequency, unsigned int bits);
 void usf_push_audio_samples(void *, const void * buffer, size_t size);

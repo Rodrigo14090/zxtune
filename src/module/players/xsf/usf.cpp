@@ -18,6 +18,7 @@
 
 #include "debug/log.h"
 #include "sound/resampler.h"
+#include "sound/sound_parameters.h"
 
 #include "contract.h"
 #include "error_tools.h"
@@ -79,13 +80,14 @@ namespace Module::USF
   class USFEngine
   {
   public:
-    explicit USFEngine(const ModuleData& data)
+    explicit USFEngine(const ModuleData& data, unsigned tempoPercent)
     {
       SetupSections(data.Sections);
       if (data.Meta)
       {
         SetupEnvironment(*data.Meta);
       }
+      ::usf_set_paper_mario_tempo(Emu.GetRaw(), tempoPercent);
       DetectSoundFrequency();
       Dbg("Used sound frequency is {}", SoundFrequency);
     }
@@ -164,6 +166,10 @@ namespace Module::USF
       {
         throw MakeFormattedError(THIS_LINE, "USF: failed to detect frequency: {}", res);
       }
+      if (::usf_get_paper_mario_tempo_active(Emu.GetRaw()))
+      {
+        Dbg("Experimental Paper Mario native tempo active");
+      }
       Reset();
       SoundFrequency = freq;
     }
@@ -178,8 +184,8 @@ namespace Module::USF
   class Renderer : public Module::Renderer
   {
   public:
-    Renderer(const ModuleData& data, uint_t samplerate)
-      : Engine(data)
+    Renderer(const ModuleData& data, uint_t samplerate, unsigned tempoPercent)
+      : Engine(data, tempoPercent)
       , State(data.Meta->Duration)
       , Target(Sound::CreateResampler(Engine.GetSoundFrequency(), samplerate))
     {}
@@ -243,9 +249,10 @@ namespace Module::USF
       return Properties;
     }
 
-    Renderer::Ptr CreateRenderer(uint_t samplerate, Parameters::Accessor::Ptr /*params*/) const override
+    Renderer::Ptr CreateRenderer(uint_t samplerate, Parameters::Accessor::Ptr params) const override
     {
-      return MakePtr<Renderer>(*Tune, samplerate);
+      const auto tempo = params ? Parameters::GetInteger<unsigned>(*params, Parameters::ZXTune::Sound::USF_PM64_TEMPO, 100) : 100u;
+      return MakePtr<Renderer>(*Tune, samplerate, tempo);
     }
 
     static Ptr Create(ModuleData::Ptr tune, Parameters::Container::Ptr properties)

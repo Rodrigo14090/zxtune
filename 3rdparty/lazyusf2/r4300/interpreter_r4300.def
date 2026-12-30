@@ -296,13 +296,18 @@ DECLARE_INSTRUCTION(LWL)
 DECLARE_INSTRUCTION(LW)
 {
    const unsigned int lsaddr = (unsigned int)(iimmediate + irs32);
+   const unsigned int tempo_pc = state->pm64_tempo_active ? PCADDR : 0;
    long long int *lsrtp = &irt;
    ADD_TO_PC(1);
    state->address = (unsigned int) lsaddr;
    state->rdword = (unsigned long long *) lsrtp;
    read_word_in_memory();
    if (state->address)
+   {
      sign_extended(*lsrtp);
+     if (tempo_pc)
+       *lsrtp = usf_pm64_scale_load(state, tempo_pc, lsaddr, (int32_t)*lsrtp);
+   }
 }
 
 DECLARE_INSTRUCTION(LBU)

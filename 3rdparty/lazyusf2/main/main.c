@@ -143,6 +143,11 @@ m64p_error main_start(usf_state_t * state)
 #endif
 #endif
 
+    /* Only recognized Paper Mario US rips use the interpreter hook. */
+    state->pm64_tempo_active = usf_pm64_detect(state, RDRAMSize);
+    if (state->pm64_tempo_active && state->r4300emu != CORE_PURE_INTERPRETER)
+        state->r4300emu = CORE_INTERPRETER;
+
     /* set some other core parameters based on the config file values */
 #ifdef DYNAREC
     state->no_compiled_jump = 0;

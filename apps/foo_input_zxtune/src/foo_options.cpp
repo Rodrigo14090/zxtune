@@ -42,6 +42,9 @@ static advconfig_branch_factory branch_zxtune("ZXTune", guid_zxtune, advconfig_e
 static const GUID guid_infinite_loop = { 0x79d29530, 0x2127, 0x4f36, { 0x94, 0xce, 0xa7, 0x33, 0x7a, 0xdf, 0x31, 0x88 } };
 static advconfig_checkbox_factory cfg_infinite_loop("Play internal loops indefinitely", "foo_input_zxtune.infinite_loop", guid_infinite_loop, guid_zxtune, 8, true, restart);
 
+static const GUID guid_pm64_tempo = { 0x6af6a17e, 0x23b2, 0x4bbd, { 0xb6, 0x0e, 0xcf, 0x45, 0xe9, 0xb9, 0x01, 0x31 } };
+static advconfig_integer_factory cfg_pm64_tempo("USF Paper Mario native tempo (experimental, percent)", "foo_input_zxtune.pm64_tempo", guid_pm64_tempo, guid_zxtune, 9, 100, 50, 200, restart);
+
 static const GUID guid_duration = { 0x9b8e873b, 0x6d6d, 0x4182, { 0xa6, 0x6a, 0xd8, 0xf2, 0x51, 0xe8, 0xad, 0x37 } };
 static advconfig_integer_factory cfg_duration("Default track duration, if unknown (seconds)", "foo_input_zxtune.default_duration", guid_duration, guid_zxtune, 0, Core::Plugins::DEFAULT_DURATION_DEFAULT, 1, 3600, restart);
 
@@ -271,6 +274,11 @@ namespace ZXTune
 Parameters::Accessor::Ptr CreateOptionsAccessor()
 {
 	return MakePtr<OptionsAccessor>();
+}
+
+Parameters::IntType PaperMarioTempoPercent()
+{
+	return cfg_pm64_tempo.get();
 }
 
 bool InfiniteLoopEnabled()
